@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Reset le kata actuel et lance le prochain
+
+KATA_DIR="$HOME/elixir"
+cd "$KATA_DIR"
+
+# Reset git
+echo "🔄 Reset du kata actuel..."
+git reset --hard HEAD 2>/dev/null || true
+
+# Lance le prochain kata
+echo ""
+exec "$KATA_DIR/kata"

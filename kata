@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Script pour lancer les katas facilement
+
+KATA_DIR="$HOME/elixir"
+
+# Si aucun argument, trouve le prochain kata
+if [ -z "$1" ]; then
+    # Charge les stats et trouve le prochain
+    cd "$KATA_DIR"
+    NEXT=$(elixir -e '
+        stats = if File.exists?(".kata_stats.json") do
+            File.read!(".kata_stats.json") |> JSON.decode!()
+        else
+            %{}
+        end
+
+        completed = Map.get(stats, "katas", %{})
+
+        next_kata = Enum.find(1..100, fn n ->
+            not Map.has_key?(completed, Integer.to_string(n))
+        end) || 1
+
+        IO.puts(String.pad_leading(Integer.to_string(next_kata), 3, "0"))
+    ')
+
+    echo "🎯 Prochain kata: $NEXT"
+    elixir kata_${NEXT}_*.exs
+elif [ "$1" = "stats" ]; then
+    # Affiche les stats
+    cd "$KATA_DIR"
+    elixir stats.exs
+elif [[ "$1" =~ ^[0-9]+$ ]]; then
+    # Numéro fourni
+    NUM=$(printf "%03d" $1)
+    cd "$KATA_DIR"
+    FILE=$(ls kata_${NUM}_*.exs 2>/dev/null | head -1)
+    if [ -z "$FILE" ]; then
+        echo "❌ Kata $1 introuvable"
+        exit 1
+    fi
+    elixir "$FILE"
+else
+    # Nom complet du fichier
+    cd "$KATA_DIR"
+    if [ ! -f "$1" ]; then
+        echo "❌ Fichier $1 introuvable"
+        exit 1
+    fi
+    elixir "$1"
+fi
